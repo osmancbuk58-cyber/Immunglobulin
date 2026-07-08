@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>İmmünglobülin · Cep</title>
+<style>
+  :root{
+    --bg:#EEF1F5;
+    --card:#FFFFFF;
+    --ink:#16202E;
+    --ink-soft:#5B6675;
+    --ink-faint:#8A93A0;
+    --line:#E1E6EC;
+    --accent:#0B5D66;          /* deep clinical teal */
+    --accent-soft:#0B5D6614;
+    --lo:#C2621B;              /* düşük — amber */
+    --lo-bg:#FBF0E6;
+    --hi:#C0392B;             /* yüksek — red */
+    --hi-bg:#FBEBE9;
+    --ok:#1F7A4D;             /* normal — green */
+    --ok-bg:#E9F4EE;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;line-height:1.4;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:460px;margin:0 auto;padding:18px 16px 40px;}
+
+  header{margin:6px 2px 18px;}
+  .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;}
+  h1{font-size:25px;font-weight:800;letter-spacing:-.02em;margin:3px 0 2px;}
+  .sub{font-size:12.5px;color:var(--ink-soft);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 15px 16px;margin-bottom:13px;box-shadow:0 1px 2px rgba(20,32,46,.04);}
+  .label{font-size:11px;letter-spacing:.10em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:9px;}
+
+  /* age row */
+  .agerow{display:flex;gap:10px;align-items:stretch;}
+  .num{flex:1;min-width:0;}
+  .num input{
+    width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;background:#FBFCFD;
+    font-family:var(--mono);font-size:24px;font-weight:600;color:var(--ink);text-align:center;
+    padding:0 8px;outline:none;transition:border-color .12s;
+  }
+  .num input:focus{border-color:var(--accent);}
+  .num input::placeholder{color:#C4CBD3;font-weight:500;}
+
+  .seg{display:inline-flex;background:#EDF0F4;border-radius:12px;padding:3px;gap:2px;}
+  .seg.v{flex-direction:column;}
+  .seg button{
+    border:0;background:transparent;color:var(--ink-soft);font-family:var(--sans);font-weight:600;
+    font-size:14px;padding:0 14px;height:100%;min-height:46px;border-radius:9px;cursor:pointer;white-space:nowrap;
+    transition:all .12s;letter-spacing:.01em;
+  }
+  .seg.v button{min-height:0;height:auto;padding:8px 16px;}
+  .seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 2px rgba(20,32,46,.12);}
+
+  .band{margin-top:11px;font-size:13px;color:var(--ink-soft);display:flex;align-items:center;gap:7px;min-height:20px;}
+  .band b{color:var(--accent);font-weight:700;}
+  .band .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;}
+
+  /* unit */
+  .unitrow{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .unitnote{font-size:11.5px;color:var(--ink-faint);margin-top:10px;line-height:1.45;}
+  .unitnote code{font-family:var(--mono);color:var(--ink-soft);}
+
+  /* results */
+  .ig{border-top:1px solid var(--line);padding:15px 0 3px;}
+  .ig:first-of-type{border-top:0;padding-top:2px;}
+  .ig-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;}
+  .ig-name{display:flex;align-items:baseline;gap:8px;}
+  .ig-name .ab{font-size:19px;font-weight:800;letter-spacing:-.01em;}
+  .ig-name .full{font-size:11px;color:var(--ink-faint);font-weight:600;}
+  .ig-in{width:112px;flex:none;}
+  .ig-in input{
+    width:100%;height:44px;border:1.5px solid var(--line);border-radius:11px;background:#FBFCFD;
+    font-family:var(--mono);font-size:18px;font-weight:600;text-align:center;color:var(--ink);outline:none;transition:border-color .12s;
+  }
+  .ig-in input:focus{border-color:var(--accent);}
+  .ig-in input::placeholder{color:#C4CBD3;font-weight:500;font-size:14px;}
+
+  .flag{font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:20px;white-space:nowrap;}
+  .flag.ok{color:var(--ok);background:var(--ok-bg);}
+  .flag.lo{color:var(--lo);background:var(--lo-bg);}
+  .flag.hi{color:var(--hi);background:var(--hi-bg);}
+  .flag.na{color:var(--ink-faint);background:#F0F2F5;}
+
+  /* range bar — the signature piece */
+  .bar-wrap{margin:3px 0 2px;}
+  .bar{position:relative;height:10px;border-radius:6px;background:#EDF0F4;overflow:visible;}
+  .bar .fill{position:absolute;top:0;bottom:0;left:0;right:0;border-radius:6px;background:linear-gradient(90deg,#C7DDDF,#8FBFC3);opacity:.55;}
+  .bar .mean{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--ink-faint);opacity:.5;transform:translateX(-.75px);}
+  .bar .mark{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:var(--accent);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(11,93,102,.5);transform:translate(-50%,-50%);transition:left .18s ease, background .15s;}
+  .bar .mark.lo{background:var(--lo);box-shadow:0 1px 4px rgba(194,98,27,.5);}
+  .bar .mark.hi{background:var(--hi);box-shadow:0 1px 4px rgba(192,57,43,.5);}
+  .bar-lbl{display:flex;justify-content:space-between;margin-top:7px;font-family:var(--mono);font-size:12px;color:var(--ink-faint);font-weight:600;}
+  .refline{margin-top:9px;font-size:12.5px;color:var(--ink-soft);}
+  .refline .rng{font-family:var(--mono);color:var(--ink);font-weight:700;}
+  .refline .u{color:var(--ink-faint);font-weight:600;}
+  .refline .mn{color:var(--ink-faint);}
+
+  .empty{color:var(--ink-faint);font-size:13.5px;text-align:center;padding:14px 4px;line-height:1.5;}
+
+  footer{margin:18px 4px 0;font-size:11px;color:var(--ink-faint);line-height:1.6;}
+  footer .src{font-weight:700;color:var(--ink-soft);}
+  footer hr{border:0;border-top:1px solid var(--line);margin:12px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Pediatri · Cep Referans</div>
+    <h1>İmmünglobülin</h1>
+    <div class="sub">Yaşa göre serum IgG / IgM / IgA — sağlıklı Türk çocukları</div>
+  </header>
+
+  <!-- YAŞ -->
+  <div class="card">
+    <div class="label">Yaş</div>
+    <div class="agerow">
+      <div class="num">
+        <input id="age" type="text" inputmode="decimal" placeholder="—" autocomplete="off">
+      </div>
+      <div class="seg" id="ageUnit">
+        <button data-u="gun">Gün</button>
+        <button data-u="ay">Ay</button>
+        <button data-u="yil" class="on">Yıl</button>
+      </div>
+    </div>
+    <div class="band" id="band"><span class="dot" style="opacity:0"></span>Yaş gir — referanslar otomatik gelir</div>
+  </div>
+
+  <!-- BİRİM -->
+  <div class="card">
+    <div class="unitrow">
+      <div class="label" style="margin:0;">Birim</div>
+      <div class="seg" id="unit">
+        <button data-c="mgdl">mg/dL</button>
+        <button data-c="gl" class="on">g/L</button>
+        <button data-c="gdl">g/dL</button>
+      </div>
+    </div>
+    <div class="unitnote">
+      Hastane sistemindeki birimi seç. Tablo mg/dL; çoğu Türk laboratuvarı <b>g/L</b> raporlar.
+      <br><code>960 mg/dL = 9,6 g/L = 0,96 g/dL</code> — gördüğün sayı hangisine benziyorsa onu seç.
+    </div>
+  </div>
+
+  <!-- SONUÇ -->
+  <div class="card" id="results">
+    <div class="empty" id="empty">Yaşı gir, ölçtüğün değerleri yaz.<br>Referans aralığı ve düşük / normal / yüksek durumu burada çıkar.</div>
+    <div id="rows" style="display:none;"></div>
+  </div>
+
+  <footer>
+    <span class="src">Kaynak:</span> Sağlıklı Türk çocuklarında serum Ig normal değerleri — Pediatrik İmmünoloji Araştırma Laboratuvarı.
+    <hr>
+    Referans aralığı = <b>ortalama ± 2 SD</b> (fotoğraftaki orta satır, ~%95 aralık). Alttaki −3 SD satırı kullanılmadı.
+    ±2 SD olduğu için sağlıklı çocukların ~%2,5'i tanım gereği alt sınırın altında kalır — izole hafif düşüklüğü klinikle birlikte değerlendir.
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* Referans verisi — mg/dL, [alt(-2SD), üst(+2SD), ortalama].
+   Yaş sınırları AY cinsinden [alt, üst) yarı-açık aralık. */
+const BANDS = [
+  {lbl:"0–30 gün",     lo:0,   hi:1,        G:[633,1466,960],  M:[22,87,43],   A:[11,14.01,12.18]},
+  {lbl:"31–60 gün",    lo:1,   hi:2,        G:[376,685,508],   M:[36,77,52],   A:[9,30,16]},
+  {lbl:"61 gün – 5 ay",lo:2,   hi:6,        G:[294,1165,586],  M:[33,154,72],  A:[13.5,72,31]},
+  {lbl:"6–8 ay",       lo:6,   hi:9,        G:[304,1231,612],  M:[32,203,81],  A:[7,123,30]},
+  {lbl:"9–12 ay",      lo:9,   hi:13,       G:[463,1006,683],  M:[46,159,86],  A:[17,69,34]},
+  {lbl:"13–24 ay",     lo:13,  hi:25,       G:[605,1430,931],  M:[66,228,123], A:[30,107,56]},
+  {lbl:"25–36 ay",     lo:25,  hi:37,       G:[604,1941,1082], M:[71,235,129], A:[26,296,88]},
+  {lbl:"37–48 ay",     lo:37,  hi:49,       G:[640,2010,1135], M:[52,297,124], A:[44,244,103]},
+  {lbl:"49–72 ay",     lo:49,  hi:84,       G:[745,1804,1160], M:[78,261,143], A:[57,282,126]},
+  {lbl:"7–8 yıl",      lo:84,  hi:108,      G:[764,2134,1277], M:[69,387,169], A:[70,303,146]},
+  {lbl:"9–10 yıl",     lo:108, hi:132,      G:[842,1943,1279], M:[54,392,145], A:[62,390,156]},
+  {lbl:"11–12 yıl",    lo:132, hi:156,      G:[835,2094,1322], M:[47,484,151], A:[67,433,170]},
+  {lbl:"13–14 yıl",    lo:156, hi:180,      G:[907,1958,1334], M:[88,292,178], A:[96,465,211]},
+  {lbl:"15–16 yıl",    lo:180, hi:204,      G:[876,2197,1387], M:[75,445,183], A:[100,447,211]},
+  {lbl:">16 yıl",      lo:204, hi:Infinity, G:[913,1884,1311], M:[88,322,160], A:[139,378,229]},
+];
+
+const IGS = [
+  {key:"G", ab:"IgG", full:"Immünglobülin G"},
+  {key:"M", ab:"IgM", full:"Immünglobülin M"},
+  {key:"A", ab:"IgA", full:"Immünglobülin A"},
+];
+
+/* mg/dL -> seçili birim çarpanı */
+const FACTOR = {mgdl:1, gl:0.01, gdl:0.001};
+const UNAME  = {mgdl:"mg/dL", gl:"g/L", gdl:"g/dL"};
+const DEC    = {mgdl:2, gl:2, gdl:3};
+
+let ageUnit = "yil";
+let unit    = "gl";
+
+/* --- yardımcılar --- */
+function parseNum(s){
+  if(s==null) return NaN;
+  s=String(s).trim().replace(",",".");
+  if(s==="") return NaN;
+  const v=parseFloat(s);
+  return isFinite(v)?v:NaN;
+}
+function toMonths(v,u){
+  if(u==="gun") return v/30.4375;
+  if(u==="ay")  return v;
+  return v*12; // yil
+}
+function findBand(m){
+  for(const b of BANDS){ if(m>=b.lo && m<b.hi) return b; }
+  return null;
+}
+/* mg/dL değeri -> seçili birimde metin (Türkçe virgül) */
+function fmt(mgdl){
+  const v = mgdl * FACTOR[unit];
+  let s = v.toFixed(DEC[unit]);
+  // gereksiz sıfırları kırp ama en az 1 ondalık bırakma zorunluluğu yok
+  s = s.replace(/\.?0+$/,"");
+  if(s==="") s="0";
+  return s.replace(".",",");
+}
+/* kullanıcının girdiği değeri mg/dL'ye çevir (karşılaştırma için) */
+function userToMgdl(v){ return v / FACTOR[unit]; }
+
+/* --- iskeleti BİR KEZ kur: input'lar bir daha silinmez --- */
+function buildRows(){
+  let html = "";
+  for(const ig of IGS){
+    const k = ig.key;
+    html += '<div class="ig">'
+      + '<div class="ig-head">'
+      +   '<div class="ig-name"><span class="ab">'+ig.ab+'</span><span class="full">'+ig.full+'</span></div>'
+      +   '<div class="ig-in"><input id="in_'+k+'" type="text" inputmode="decimal" placeholder="değer" autocomplete="off"></div>'
+      + '</div>'
+      + '<div class="bar-wrap">'
+      +   '<div class="bar">'
+      +     '<div class="fill"></div>'
+      +     '<div class="mean" id="mean_'+k+'"></div>'
+      +     '<div class="mark" id="mark_'+k+'" style="display:none"></div>'
+      +   '</div>'
+      +   '<div class="bar-lbl"><span id="min_'+k+'"></span><span id="max_'+k+'"></span></div>'
+      + '</div>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">'
+      +   '<div class="refline">Referans <span class="u">(±2SD)</span> <span class="rng" id="ref_'+k+'"></span> <span class="u" id="un_'+k+'"></span> <span class="mn" id="ml_'+k+'"></span></div>'
+      +   '<div class="flag na" id="flag_'+k+'">—</div>'
+      + '</div>'
+      + '</div>';
+  }
+  document.getElementById("rows").innerHTML = html;
+  for(const ig of IGS){
+    document.getElementById("in_"+ig.key).addEventListener("input", update);
+  }
+}
+
+function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+
+/* --- sadece GÜNCELLE: input elemanlarına asla dokunmaz --- */
+function update(){
+  const ageVal = parseNum(document.getElementById("age").value);
+  const months = isFinite(ageVal) ? toMonths(ageVal, ageUnit) : NaN;
+  const band   = isFinite(months) ? findBand(months) : null;
+  const bandEl = document.getElementById("band");
+
+  if(!isFinite(ageVal)){
+    bandEl.innerHTML = '<span class="dot" style="opacity:0"></span>Yaş gir — referanslar otomatik gelir';
+  } else if(!band){
+    bandEl.innerHTML = '<span class="dot" style="opacity:0"></span>Bu yaş için tabloda aralık yok';
+  } else {
+    bandEl.innerHTML = '<span class="dot"></span>Yaş grubu: <b>'+band.lbl+'</b>';
+  }
+
+  const rowsEl  = document.getElementById("rows");
+  const emptyEl = document.getElementById("empty");
+  if(!band){ emptyEl.style.display=""; rowsEl.style.display="none"; return; }
+  emptyEl.style.display="none"; rowsEl.style.display="";
+
+  for(const ig of IGS){
+    const k = ig.key;
+    const [min,max,mean] = band[k];
+
+    document.getElementById("ref_"+k).textContent = fmt(min)+" – "+fmt(max);
+    document.getElementById("un_"+k).textContent  = UNAME[unit];
+    document.getElementById("ml_"+k).textContent  = "· ort "+fmt(mean);
+    document.getElementById("min_"+k).textContent = fmt(min);
+    document.getElementById("max_"+k).textContent = fmt(max);
+    document.getElementById("mean_"+k).style.left = (clamp01((mean-min)/(max-min))*100)+"%";
+
+    const uv   = parseNum(document.getElementById("in_"+k).value);
+    const mark = document.getElementById("mark_"+k);
+    const flag = document.getElementById("flag_"+k);
+
+    if(isFinite(uv)){
+      const mg  = userToMgdl(uv);
+      const pct = (max-min)>0 ? (mg-min)/(max-min) : 0.5;
+      mark.style.display = "";
+      if(mg < min){
+        flag.textContent="Düşük ↓";  flag.className="flag lo";
+        mark.className="mark lo";     mark.style.left="0%";
+      } else if(mg > max){
+        flag.textContent="Yüksek ↑"; flag.className="flag hi";
+        mark.className="mark hi";     mark.style.left="100%";
+      } else {
+        flag.textContent="Normal";   flag.className="flag ok";
+        mark.className="mark";        mark.style.left=(clamp01(pct)*100)+"%";
+      }
+    } else {
+      mark.style.display="none";
+      flag.textContent="—"; flag.className="flag na";
+    }
+  }
+}
+
+/* segmented kontroller */
+document.getElementById("ageUnit").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); ageUnit=b.dataset.u; update();
+});
+document.getElementById("unit").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); unit=b.dataset.c; update();
+});
+document.getElementById("age").addEventListener("input", update);
+
+buildRows();
+update();
+</script>
+</body>
+</html>
